@@ -53,8 +53,9 @@ class MarketConfig:
     #: Permanent price impact of market order volume, in dollars per share. Market orders move
     #: the efficient price in the direction of the aggressor, which is what makes taking flow
     #: informative and therefore what allows a resting quote to be adversely selected. See
-    #: `experiments/impact_sweep.py` for the calibration of the default, which is the value at
-    #: which a naive one tick quoter is approximately break even in the baseline regime.
+    #: `experiments/impact_sweep.py` for the calibration of the default: at this value the
+    #: adverse selection cost of a passive fill is about a third of a one tick half spread and
+    #: flow accounts for roughly a quarter of the efficient price variance at medium volatility.
     impact_per_share: float = 0.001
 
     size_choices: tuple[int, ...] = (1, 2, 5, 10)

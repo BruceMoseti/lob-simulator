@@ -206,8 +206,8 @@ def run_simulation(
     quotes_filled = 0
 
     event_count = 0
-    market_trades = 0
-    market_volume = 0
+    total_trades = 0
+    total_volume = 0
     mm_trades = 0
     mm_buy_shares = 0
     mm_sell_shares = 0
@@ -261,8 +261,8 @@ def run_simulation(
         # ------------------------------------------------------- strategy fills
         executed_volume = 0
         for trade in trades:
-            market_trades += 1
-            market_volume += trade.quantity
+            total_trades += 1
+            total_volume += trade.quantity
             executed_volume += trade.quantity
             if trade.buyer == MARKET_MAKER:
                 side = Side.BUY
@@ -360,8 +360,8 @@ def run_simulation(
         price=price,
         portfolio=portfolio,
         event_count=event_count,
-        market_trades=market_trades,
-        market_volume=market_volume,
+        total_trades=total_trades,
+        total_volume=total_volume,
         mm_trades=mm_trades,
         mm_buy_shares=mm_buy_shares,
         mm_sell_shares=mm_sell_shares,
@@ -383,8 +383,8 @@ def _summarize(
     price,
     portfolio,
     event_count,
-    market_trades,
-    market_volume,
+    total_trades,
+    total_volume,
     mm_trades,
     mm_buy_shares,
     mm_sell_shares,
@@ -398,6 +398,11 @@ def _summarize(
     inventory = path["inventory"]
     drawdown, drawdown_dollars = max_drawdown(equity)
     mm_volume = mm_buy_shares + mm_sell_shares
+    # Time-averaged quoted spread, including the strategy's own quotes. It explains most of the
+    # differences between regimes: what a maker earns per fill is set by the spread it can quote
+    # into, and that widens on its own when cancellations outpace passive arrivals.
+    spread_ticks = (path["best_ask"] - path["best_bid"]) / config.market.tick_size
+    quoted_spread = float(np.nanmean(spread_ticks)) if spread_ticks.size else float("nan")
     return {
         "strategy": strategy_name,
         "seed": seed,
@@ -423,7 +428,8 @@ def _summarize(
         "round_trip_shares": min(mm_buy_shares, mm_sell_shares),
         "realized_per_share": portfolio.realized_pnl / mm_volume if mm_volume else 0.0,
         "adverse_selection_per_share": adverse_sum / adverse_shares if adverse_shares else 0.0,
-        "market_trades": market_trades,
-        "market_volume": market_volume,
+        "mean_quoted_spread_ticks": quoted_spread,
+        "total_trades": total_trades,
+        "total_volume": total_volume,
         "events": event_count,
     }

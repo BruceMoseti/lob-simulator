@@ -96,7 +96,7 @@ def _baseline_paths() -> dict[str, pd.DataFrame]:
 
 def figure_pnl_curve() -> None:
     paths = _baseline_paths()
-    figure, axes = plt.subplots(2, 1, figsize=(7.5, 5.2), sharex=True,
+    figure, axes = plt.subplots(2, 1, figsize=(7.5, 5.2), sharex=True, layout="constrained",
                                 gridspec_kw={"height_ratios": [2, 1]})
     for strategy, path in paths.items():
         pnl = path["realized_pnl"] + path["unrealized_pnl"]
@@ -133,7 +133,7 @@ def figure_inventory_path() -> None:
 
 
 def figure_pnl_distribution(results: pd.DataFrame) -> None:
-    figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.4), sharey=True)
+    figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.4), sharey=True, layout="constrained")
     limit = np.percentile(np.abs(results["final_pnl"]), 99.5)
     bins = np.linspace(-limit, limit, 70)
     for panel, (strategy, label) in zip(axes, STRATEGY_LABELS.items()):
@@ -147,13 +147,12 @@ def figure_pnl_distribution(results: pd.DataFrame) -> None:
         panel.set_xlabel("Final PnL ($)")
     axes[0].set_ylabel("Density")
     axes[0].legend()
-    figure.suptitle("Monte Carlo distribution of final PnL by volatility regime", y=1.02,
-                    fontweight="bold")
+    figure.suptitle("Monte Carlo distribution of final PnL by volatility regime", fontweight="bold")
     save(figure, "05_pnl_distribution.png")
 
 
 def figure_sensitivity(results: pd.DataFrame) -> None:
-    figure, axes = plt.subplots(2, 2, figsize=(9.5, 6.2))
+    figure, axes = plt.subplots(2, 2, figsize=(9.5, 6.8), layout="constrained")
     panels = [
         ("spread_regime", SPREAD_ORDER, "final_pnl", "Mean PnL ($)", "Quoted spread"),
         ("spread_regime", SPREAD_ORDER, "fill_rate", "Fill rate", "Quoted spread"),
@@ -180,8 +179,7 @@ def figure_sensitivity(results: pd.DataFrame) -> None:
     axes[1, 0].set_title("Risk adjusted return against volatility")
     axes[1, 1].set_title("Drawdown against volatility")
     axes[0, 0].legend()
-    figure.suptitle("Parameter sensitivity (error bars: 95% CI of the mean)", y=1.0,
-                    fontweight="bold")
+    figure.suptitle("Parameter sensitivity (error bars: 95% CI of the mean)", fontweight="bold")
     save(figure, "06_sensitivity.png")
 
 
@@ -191,7 +189,7 @@ def figure_heatmaps(results: pd.DataFrame) -> None:
         ("sharpe", "Mean Sharpe", "RdYlGn", "{:.2f}"),
         ("profitable", "P(PnL > 0)", "RdYlGn", "{:.0%}"),
     ]
-    figure, axes = plt.subplots(3, 3, figsize=(10.0, 8.4))
+    figure, axes = plt.subplots(3, 3, figsize=(10.0, 8.4), layout="constrained")
     results = results.assign(profitable=(results["final_pnl"] > 0).astype(float))
     for row, (strategy, label) in enumerate(STRATEGY_LABELS.items()):
         subset = results[results["strategy"] == strategy]
@@ -218,12 +216,12 @@ def figure_heatmaps(results: pd.DataFrame) -> None:
                 panel.set_xlabel("quoted spread")
             figure.colorbar(image, ax=panel, fraction=0.046, pad=0.04)
     figure.suptitle("Volatility x spread, averaged over the three imbalance regimes",
-                    y=0.98, fontweight="bold")
+                    fontweight="bold")
     save(figure, "07_heatmaps.png")
 
 
 def figure_imbalance(results: pd.DataFrame) -> None:
-    figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.4))
+    figure, axes = plt.subplots(1, 3, figsize=(11.0, 3.6), layout="constrained")
     columns = [
         ("mean_inventory", "Mean inventory (shares)"),
         ("max_abs_inventory", "Peak |inventory| (shares)"),
@@ -246,12 +244,12 @@ def figure_imbalance(results: pd.DataFrame) -> None:
     axes[1].set_title("Peak inventory exposure")
     axes[2].set_title("Profitability by flow regime")
     axes[0].legend()
-    figure.suptitle("Order flow imbalance and inventory risk", y=1.02, fontweight="bold")
+    figure.suptitle("Order flow imbalance and inventory risk", fontweight="bold")
     save(figure, "08_imbalance_inventory.png")
 
 
 def figure_adverse_selection(results: pd.DataFrame) -> None:
-    figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.4))
+    figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.6), layout="constrained")
     for strategy, label in STRATEGY_LABELS.items():
         subset = results[results["strategy"] == strategy]
         by_volatility = subset.groupby("volatility_regime", observed=True)[
@@ -274,14 +272,13 @@ def figure_adverse_selection(results: pd.DataFrame) -> None:
     axes[0].set_title("Adverse selection against volatility")
     axes[1].set_title("Adverse selection against flow imbalance")
     axes[0].legend()
-    figure.suptitle("Signed markout one second after a fill (negative = adverse)", y=1.02,
-                    fontweight="bold")
+    figure.suptitle("Signed markout one second after a fill (negative = adverse)", fontweight="bold")
     save(figure, "09_adverse_selection.png")
 
 
 def figure_runtime() -> None:
     benchmark = pd.read_csv(TABLES / "runtime_benchmark.csv")
-    figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.2))
+    figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.4), layout="constrained")
     labels = [name.replace("_", " ") for name in benchmark["variant"]]
     axes[0].barh(labels, benchmark["runtime_s"], color="#4c72b0")
     axes[0].invert_yaxis()
@@ -298,14 +295,14 @@ def figure_runtime() -> None:
     for index, memory in enumerate(benchmark["peak_memory_mb"]):
         axes[1].text(memory, index, f"  {memory:.2f} MB", va="center", fontsize=8)
     axes[1].set_xlim(0, benchmark["peak_memory_mb"].max() * 1.35)
-    figure.suptitle("Optimization: identical results, measured cost", y=1.02, fontweight="bold")
+    figure.suptitle("Optimization: identical results, measured cost", fontweight="bold")
     save(figure, "10_runtime.png")
 
 
 def figure_model_validation() -> None:
     histogram = pd.read_csv(TABLES / "interarrival_histogram.csv")
     checks = pd.read_csv(TABLES / "model_validation.csv")
-    figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.4))
+    figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.6), layout="constrained")
     axes[0].bar(histogram["bin_center"], histogram["density"],
                 width=np.diff(histogram["bin_center"]).mean(), color="#9ecae1",
                 label="Simulated interarrival times")

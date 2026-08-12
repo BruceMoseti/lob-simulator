@@ -6,13 +6,17 @@ is, and therefore how badly a resting quote is adversely selected. With it set t
 flow carries no information at all: the maker collects the spread from uninformed traders and
 market making is close to riskless, which is not a market worth studying.
 
-The default is calibrated by the competitive equilibrium argument: a passive quote at the touch
-should earn approximately zero after adverse selection, otherwise more quotes would join the
-queue until it did. This script sweeps the coefficient, reports where the naive one tick quoter
-breaks even in the baseline regime, and writes `results/tables/impact_sweep.csv`.
+The default is calibrated against two observable quantities rather than against any strategy's
+profitability:
 
-It also reports how much of the efficient price variance the impact term contributes, so the
-coefficient can be judged against the diffusion volatility rather than in isolation.
+* the **markout on a passive fill** should be a material fraction of the spread being quoted,
+  which is what makes a one tick quote a genuine risk decision rather than a free option;
+* the **share of efficient price variance** that comes from order flow should be plausible
+  rather than dominant.
+
+This script sweeps the coefficient and reports both, together with what each value implies for
+each strategy, so how much of the conclusion rides on the calibration is visible instead of
+buried. It writes `results/tables/impact_sweep.csv`.
 
 Usage::
 
@@ -104,16 +108,19 @@ def main() -> None:
     )
     default = MarketConfig().impact_per_share
     chosen = baseline[baseline["impact_per_share"] == default]
-    print(
-        f"\nconfigured default: {default} $/share -> mean PnL "
-        f"{float(chosen['mean_pnl'].iloc[0]):.2f}, "
-        f"P(profit) {float(chosen['prob_profitable'].iloc[0]):.0%}, "
-        f"markout {float(chosen['markout_per_share'].iloc[0]):+.4f} $/share"
-    )
+    markout = float(chosen["markout_per_share"].iloc[0])
+    half_spread = 0.01  # the tight regime quotes one tick either side of the mid
     variance_share = 1 - (
         float(chosen["diffusion_volatility"].iloc[0]) / float(chosen["realized_volatility"].iloc[0])
     ) ** 2
-    print(f"impact contributes {variance_share:.0%} of the efficient price variance at the default")
+    print(
+        f"\nconfigured default: {default} $/share"
+        f"\n  markout on a passive fill   {markout:+.4f} $/share "
+        f"({abs(markout) / half_spread:.0%} of the one tick half spread)"
+        f"\n  flow driven price variance  {variance_share:.0%} of the total"
+        f"\n  naive one tick quoter       mean PnL {float(chosen['mean_pnl'].iloc[0]):.2f}, "
+        f"profitable in {float(chosen['prob_profitable'].iloc[0]):.0%} of runs"
+    )
     print(f"wrote {TABLES / 'impact_sweep.csv'}")
 
 

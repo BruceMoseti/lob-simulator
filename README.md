@@ -1,5 +1,9 @@
 # Discrete Event Limit Order Book Simulator and Market Making Backtester
 
+[![tests](https://github.com/BruceMoseti/lob-simulator/actions/workflows/tests.yml/badge.svg)](https://github.com/BruceMoseti/lob-simulator/actions/workflows/tests.yml)
+[![python](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A limit order book with a real matching engine, a stochastic market driven by Poisson order
 arrivals, three market making strategies, and a Monte Carlo framework that evaluates them
 statistically across 27 market regimes.
@@ -158,7 +162,7 @@ holds by construction and $I = \pm 0.30$ means a 65/35 split of directional arri
 
 The latent fair value has two parts, a diffusion and the permanent impact of market order volume:
 
-$$S_{t+\Delta t} = S_t + \sigma\sqrt{\Delta t}\,Z + \kappa \sum q \cdot \mathrm{sign(aggressor)},
+$$S_{t+\Delta t} = S_t + \sigma \sqrt{\Delta t} Z + \kappa \sum q \cdot \mathrm{sign(aggressor)},
 \qquad Z \sim N(0,1).$$
 
 The impact term is not decoration. Without it, order flow carries no information, a resting quote

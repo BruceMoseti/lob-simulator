@@ -1,0 +1,22 @@
+---
+description: Behavioral coding guidelines for this repository
+alwaysApply: true
+---
+
+Follow `CLAUDE.md` at the repository root for every task in this repository.
+
+Summary of the non-negotiables:
+
+1. **Think before coding.** State assumptions explicitly; ask when a request has multiple readings;
+   surface a simpler alternative when one exists.
+2. **Simplicity first.** Minimum code that solves the stated problem. No speculative features,
+   abstractions, configurability, or error handling for impossible states.
+3. **Surgical changes.** Every changed line must trace to the request. Don't refactor or reformat
+   adjacent code. Remove only the orphans your own change created.
+4. **Goal-driven execution.** Turn the task into a verifiable success criterion (usually a test),
+   state a short plan with a verification step per item, then loop until it passes.
+
+Research rules specific to this repo (details in `CLAUDE.md`): never quote a number that is not
+produced by a committed artifact in `results/`; keep every result reproducible from
+`(scenario, seed)`; never tune the market model to flatter a strategy; keep pandas and logging out
+of the event loop; optimizations must leave results numerically identical.

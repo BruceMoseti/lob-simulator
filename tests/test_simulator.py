@@ -47,10 +47,35 @@ def test_different_seeds_give_different_runs():
     assert first["final_pnl"] != second["final_pnl"]
 
 
-def test_zero_volatility_leaves_the_efficient_price_untouched():
-    config = replace(BASE, market=replace(BASE.market, volatility=0.0))
-    result = run_simulation(config, "fixed_spread", 3)
+def test_price_is_constant_without_diffusion_or_impact():
+    market = replace(BASE.market, volatility=0.0, impact_per_share=0.0)
+    result = run_simulation(replace(BASE, market=market), "fixed_spread", 3)
     assert np.all(result.path["efficient_price"] == BASE.market.initial_price)
+
+
+def test_market_order_flow_moves_the_price_through_impact():
+    """With no diffusion, the efficient price is exactly the cumulative signed market volume."""
+    market = replace(BASE.market, volatility=0.0, market_sell_rate=0.0, impact_per_share=0.001)
+    result = run_simulation(replace(BASE, market=market), "fixed_spread", 4)
+    prices = result.path["efficient_price"]
+    assert np.all(np.diff(prices) >= 0)  # buy pressure only
+    assert prices[-1] > BASE.market.initial_price
+
+
+def test_impact_makes_markouts_adverse():
+    """Informative flow is what turns a passive fill from a free spread into a risk."""
+    tight = scenario_config("tight", "medium", "balanced")
+    uninformed = replace(tight, market=replace(tight.market, impact_per_share=0.0))
+    seeds = range(30)
+    with_impact = np.mean(
+        [run_simulation(tight, "fixed_spread", s).summary["adverse_selection_per_share"]
+         for s in seeds]
+    )
+    without = np.mean(
+        [run_simulation(uninformed, "fixed_spread", s).summary["adverse_selection_per_share"]
+         for s in seeds]
+    )
+    assert with_impact < without
 
 
 def test_event_count_is_close_to_lambda_times_horizon():

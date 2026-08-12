@@ -48,8 +48,14 @@ class MarketConfig:
 
     #: Order flow imbalance I = (lambda_B - lambda_S) / (lambda_B + lambda_S), in [-1, 1].
     imbalance: float = 0.0
-    #: Efficient price volatility, in dollars per sqrt(second).
+    #: Diffusion volatility of the efficient price, in dollars per sqrt(second).
     volatility: float = 0.02
+    #: Permanent price impact of market order volume, in dollars per share. Market orders move
+    #: the efficient price in the direction of the aggressor, which is what makes taking flow
+    #: informative and therefore what allows a resting quote to be adversely selected. See
+    #: `experiments/impact_sweep.py` for the calibration of the default, which is the value at
+    #: which a naive one tick quoter is approximately break even in the baseline regime.
+    impact_per_share: float = 0.001
 
     size_choices: tuple[int, ...] = (1, 2, 5, 10)
     size_probs: tuple[float, ...] = (0.40, 0.30, 0.20, 0.10)
@@ -90,11 +96,23 @@ class SimulationConfig:
     snapshot_count: int = 240
     #: Horizon over which post-fill adverse selection is measured, in seconds.
     adverse_selection_horizon: float = 1.0
-    #: Per-share fee charged on liquidity taken and rebate earned on liquidity provided.
-    taker_fee: float = 0.0
+    #: Per-share rebate earned for providing liquidity, or fee if negative. There is no taker
+    #: fee because the strategy's quotes are clamped to stay passive: it never takes liquidity.
     maker_rebate: float = 0.0
-    #: Reference implementation (per-event random draws, full snapshots) when False.
-    fast: bool = True
+    #: Draw random numbers in batches (optimized) rather than one per call (reference).
+    batched_rng: bool = True
+    #: Log every event with full book depth (reference) rather than sampling snapshots.
+    record_every_event: bool = False
+
+
+def reference_config(config: SimulationConfig) -> SimulationConfig:
+    """The un-optimized implementation: per-event random draws and a full event log.
+
+    This is the first implementation the simulator had, kept so that
+    `experiments/benchmark.py` can measure the optimizations against something real and so that
+    `tests/test_equivalence.py` can prove they changed nothing.
+    """
+    return replace(config, batched_rng=False, record_every_event=True)
 
 
 # --------------------------------------------------------------------- regimes

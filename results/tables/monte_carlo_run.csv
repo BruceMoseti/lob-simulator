@@ -1,0 +1,2 @@
+simulations,scenarios,strategies,seeds,base_seed,processes,events_simulated,wall_clock_s,simulations_per_second,python,platform
+32400,27,3,400,20240101,all cores,195633684,131.46577149699988,246.4519823758033,3.12.3,Linux-6.12.94+-x86_64-with-glibc2.39

@@ -71,6 +71,13 @@ class SampledRecorder:
         self._next_time = self.grid[0]
 
     def record(self, now, book, portfolio, price, mid_ticks, tick_size) -> None:
+        self._snapshot(now, book, portfolio, price, mid_ticks, tick_size)
+
+    def finalize(self, now, book, portfolio, price, mid_ticks, tick_size) -> None:
+        """Fill any grid points left between the last event and the horizon."""
+        self._snapshot(now, book, portfolio, price, mid_ticks, tick_size)
+
+    def _snapshot(self, now, book, portfolio, price, mid_ticks, tick_size) -> None:
         if now < self._next_time:
             return
         bid, ask = book.best_bid(), book.best_ask()
@@ -110,7 +117,7 @@ class FullRecorder(SampledRecorder):
         self.depth_levels = depth_levels
 
     def record(self, now, book, portfolio, price, mid_ticks, tick_size) -> None:
-        super().record(now, book, portfolio, price, mid_ticks, tick_size)
+        self._snapshot(now, book, portfolio, price, mid_ticks, tick_size)
         bid, ask = book.best_bid(), book.best_ask()
         self.rows.append(
             {
@@ -163,22 +170,22 @@ def run_simulation(
     tick = market.tick_size
     horizon = market.horizon
     volatility = market.volatility
+    impact_per_share = market.impact_per_share
     quote_size = config.strategy.quote_size
-    taker_fee = config.taker_fee
     maker_rebate = config.maker_rebate
     adverse_horizon = config.adverse_selection_horizon
 
     book = OrderBook()
     engine = MatchingEngine(book)
     noise_ids = seed_initial_book(engine, config)
-    streams = Streams.from_seed(seed, batched=config.fast)
+    streams = Streams.from_seed(seed, batched=config.batched_rng)
     flow = PoissonOrderFlow(market, streams)
     portfolio = Portfolio(config.initial_cash)
     strategy = STRATEGIES[strategy_name](config.strategy)
     recorder: SampledRecorder = (
-        SampledRecorder(horizon, config.snapshot_count)
-        if config.fast and not keep_event_log
-        else FullRecorder(horizon, config.snapshot_count)
+        FullRecorder(horizon, config.snapshot_count)
+        if config.record_every_event or keep_event_log
+        else SampledRecorder(horizon, config.snapshot_count)
     )
 
     interarrival = streams.interarrival
@@ -231,6 +238,7 @@ def run_simulation(
                     engine.cancel(order_id)
                     break
             trades = ()
+            order_type = OrderType.CANCEL
         else:
             order_type = (
                 OrderType.MARKET
@@ -251,9 +259,11 @@ def run_simulation(
                 noise_ids.append(incoming.order_id)
 
         # ------------------------------------------------------- strategy fills
+        executed_volume = 0
         for trade in trades:
             market_trades += 1
             market_volume += trade.quantity
+            executed_volume += trade.quantity
             if trade.buyer == MARKET_MAKER:
                 side = Side.BUY
                 order_id = trade.buy_order_id
@@ -277,6 +287,14 @@ def run_simulation(
                 bid_touched = True
             elif ask_order is not None and order_id == ask_order.order_id:
                 ask_touched = True
+
+        # Market order volume moves the fair value permanently, in the direction of the
+        # aggressor: this is the information content of a trade, and it is what allows a
+        # resting quote to be adversely selected. Only market orders carry it. A limit order
+        # that crosses a stale book is chasing a move that already happened, and letting it
+        # push the fair value further would feed a sweep back into the price that caused it.
+        if executed_volume and order_type == OrderType.MARKET:
+            price += impact_per_share * event.side * executed_volume
 
         while pending_marks and pending_marks[0][0] <= now:
             _, fill_price, sign, quantity = pending_marks.popleft()
@@ -332,7 +350,7 @@ def run_simulation(
         recorder.record(now, book, portfolio, price, mid_ticks, tick)
 
     quotes_filled += bid_touched + ask_touched
-    recorder.record(horizon, book, portfolio, price, mid_ticks, tick)
+    recorder.finalize(horizon, book, portfolio, price, mid_ticks, tick)
     path = recorder.path()
     summary = _summarize(
         config=config,
@@ -353,7 +371,6 @@ def run_simulation(
         adverse_sum=adverse_sum,
         adverse_shares=adverse_shares,
     )
-    _ = taker_fee  # the strategy only ever provides liquidity; see README limitations
     return SimulationResult(summary, path, recorder.events() if keep_event_log else None)
 
 

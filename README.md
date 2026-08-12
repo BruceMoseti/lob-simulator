@@ -553,7 +553,7 @@ cd lob-simulator
 python -m pip install -e ".[dev]"
 
 make test        # 103 tests, ~7 s
-make all         # reproduce every table and figure in results/, ~10 min on 8 cores
+make all         # reproduce every table and figure in results/, ~8 min on 8 cores
 ```
 
 Individual stages:

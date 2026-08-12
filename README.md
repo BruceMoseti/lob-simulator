@@ -18,7 +18,7 @@ Everything below is measured. Every number in this README comes from a CSV in
 
 **32,400 simulations** — 3 quoted spreads x 3 volatility regimes x 3 order flow imbalance regimes
 = 27 scenarios, 400 independent seeds each, for 3 strategies (10,800 runs per strategy),
-195.6 million events, 144 seconds of wall clock on 8 cores.
+195.6 million events, 138 seconds of wall clock on 8 cores.
 
 | Strategy | Mean PnL | Median PnL | P(profit) | Sharpe (per horizon) | Mean max drawdown | Fill rate | Mean abs. inventory |
 |---|---|---|---|---|---|---|---|
@@ -46,7 +46,7 @@ Everything below is measured. Every number in this README comes from a CSV in
    of the fill. At four ticks the edge rises to 3.48 cents while the amount given back *falls* to
    0.76 cents. Realised PnL per share is worse than the one second markout in every case, because
    the rest of the loss accrues over the minutes it takes to unwind the position the fill created.
-6. **Optimizing the simulator cut runtime by 49.0% and peak memory by 91%**, with bit-for-bit
+6. **Optimizing the simulator cut runtime by 47.4% and peak memory by 91%**, with bit-for-bit
    identical results on identical seeds (`tests/test_equivalence.py`).
 
 ![Volatility x spread heatmaps](results/figures/07_heatmaps.png)
@@ -482,21 +482,28 @@ places, so:
 * **snapshots go on a fixed time grid into preallocated arrays** instead of a growing list of
   dictionaries, and no pandas object is touched inside the event loop.
 
-Measured on an identical seeded workload of 180 simulations (1.09M events):
+Measured on an identical seeded workload of 180 simulations (1.09M events), reporting the best of
+three trials per variant:
 
 | Variant | Runtime | Events/s | Peak memory | Runtime reduction |
 |---|---|---|---|---|
-| Reference | 12.36 s | 88,272 | 8.79 MB | — |
-| Batched RNG only | 10.93 s | 99,786 | 8.99 MB | 11.5% |
-| Sampled recording only | 7.12 s | 153,280 | 0.58 MB | 42.4% |
-| **Both** | **6.30 s** | **173,249** | **0.77 MB** | **49.0%** |
+| Reference | 11.75 s | 92,876 | 8.79 MB | — |
+| Batched RNG only | 10.86 s | 100,437 | 8.99 MB | 7.5% |
+| Sampled recording only | 7.02 s | 155,502 | 0.58 MB | 40.3% |
+| **Both** | **6.18 s** | **176,562** | **0.77 MB** | **47.4%** |
 
 ![Runtime](results/figures/10_runtime.png)
 
 The ablation rows are the point: the honest answer to "what did you optimize" is that most of the
 gain came from not recording the whole book on every event, and the batched random numbers
-contributed a further 11.5 points on their own. Peak memory per simulation fell by 91%, which is
+contributed a further 7.5 points on their own. Peak memory per simulation fell by 91%, which is
 what makes 32,400 runs across 8 processes comfortable.
+
+Best-of-three rather than a single timing, because a single trial is not stable enough to quote: on
+this machine the headline reduction moved between 48% and 49% and the batched RNG ablation between
+7.5% and 11.5% across single-trial runs. Interference only ever makes a timing worse, so the
+minimum is the cleaner estimate of what the code costs, and `runtime_s_worst` in the CSV records
+the spread.
 
 **The optimizations are required to be numerically neutral.**
 [`tests/test_equivalence.py`](tests/test_equivalence.py) runs the reference and optimized

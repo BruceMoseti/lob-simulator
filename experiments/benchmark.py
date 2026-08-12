@@ -13,9 +13,13 @@ All four must return identical summaries; the script checks that before reportin
 because a speed-up that changes the numbers is not a speed-up. The ablation rows are what let
 the improvement be attributed to a specific change instead of to "vectorization".
 
+Each variant is timed several times and the *best* run is reported. Interference from the rest of
+the machine only ever makes a timing worse, so the minimum is the cleanest estimate of the cost of
+the code itself; a single trial moves the headline reduction by a point or more between runs.
+
 Usage::
 
-    python experiments/benchmark.py [--seeds 20] [--profile]
+    python experiments/benchmark.py [--seeds 20] [--repeats 3] [--profile]
 """
 
 from __future__ import annotations
@@ -92,33 +96,46 @@ def profile(jobs, name: str, **flags) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", type=int, default=20, help="seeds per scenario and strategy")
+    parser.add_argument("--repeats", type=int, default=3, help="timed trials per variant")
     parser.add_argument("--profile", action="store_true", help="also write a cProfile report")
     args = parser.parse_args()
 
     ensure_directories()
     jobs = workload(args.seeds)
-    print(f"benchmark workload: {len(jobs)} simulations per variant\n")
+    print(
+        f"benchmark workload: {len(jobs)} simulations per variant, "
+        f"best of {args.repeats} trials\n"
+    )
 
     rows, baseline_summaries, baseline_runtime = [], None, None
     for name, flags in VARIANTS.items():
-        runtime, events, summaries = run_workload(jobs, **flags)
-        if baseline_summaries is None:
-            baseline_summaries, baseline_runtime = summaries, runtime
-        elif summaries != baseline_summaries:
-            raise SystemExit(f"variant {name!r} changed the simulation results")
+        timings = []
+        for _ in range(args.repeats):
+            runtime, events, summaries = run_workload(jobs, **flags)
+            timings.append(runtime)
+            if baseline_summaries is None:
+                baseline_summaries = summaries
+            elif summaries != baseline_summaries:
+                raise SystemExit(f"variant {name!r} changed the simulation results")
+        runtime = min(timings)
+        if baseline_runtime is None:
+            baseline_runtime = runtime
         rows.append(
             {
                 "variant": name,
                 "simulations": len(jobs),
                 "events": events,
+                "repeats": args.repeats,
                 "runtime_s": runtime,
+                "runtime_s_worst": max(timings),
                 "events_per_second": events / runtime,
                 "peak_memory_mb": peak_memory_mb(jobs[0], **flags),
                 "runtime_reduction_vs_reference": 1 - runtime / baseline_runtime,
             }
         )
         print(
-            f"{name:20} {runtime:7.2f} s   {events / runtime:10,.0f} events/s   "
+            f"{name:20} {runtime:7.2f} s (worst {max(timings):5.2f})   "
+            f"{events / runtime:10,.0f} events/s   "
             f"{rows[-1]['runtime_reduction_vs_reference']:+6.1%} vs reference"
         )
 

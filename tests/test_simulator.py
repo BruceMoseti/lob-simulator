@@ -62,20 +62,27 @@ def test_market_order_flow_moves_the_price_through_impact():
     assert prices[-1] > BASE.market.initial_price
 
 
-def test_impact_makes_markouts_adverse():
+def test_impact_makes_fills_adversely_selected():
     """Informative flow is what turns a passive fill from a free spread into a risk."""
     tight = scenario_config("tight", "medium", "balanced")
     uninformed = replace(tight, market=replace(tight.market, impact_per_share=0.0))
     seeds = range(30)
-    with_impact = np.mean(
-        [run_simulation(tight, "fixed_spread", s).summary["adverse_selection_per_share"]
-         for s in seeds]
+
+    def average(config, field):
+        return np.mean([run_simulation(config, "fixed_spread", s).summary[field] for s in seeds])
+
+    assert average(tight, "adverse_selection_per_share") > average(
+        uninformed, "adverse_selection_per_share"
     )
-    without = np.mean(
-        [run_simulation(uninformed, "fixed_spread", s).summary["adverse_selection_per_share"]
-         for s in seeds]
+    assert average(tight, "markout_per_share") < average(uninformed, "markout_per_share")
+
+
+def test_markout_decomposes_into_edge_minus_adverse_selection():
+    summary = run_simulation(scenario_config("wide", "high", "balanced"), "fixed_spread", 12).summary
+    assert summary["markout_per_share"] == pytest.approx(
+        summary["quoted_edge_per_share"] - summary["adverse_selection_per_share"]
     )
-    assert with_impact < without
+    assert summary["quoted_edge_per_share"] > 0
 
 
 def test_event_count_is_close_to_lambda_times_horizon():

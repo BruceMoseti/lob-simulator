@@ -1,56 +1,56 @@
 ===== reference =====
-         15293158 function calls in 7.659 seconds
+         15299128 function calls in 8.235 seconds
 
    Ordered by: internal time
-   List reduced from 105 to 18 due to restriction <18>
+   List reduced from 119 to 18 due to restriction <18>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-       60    1.319    0.022    7.729    0.129 /agent/lob-simulator/src/lobsim/simulator.py:163(run_simulation)
-   680280    0.897    0.000    1.133    0.000 /agent/lob-simulator/src/lobsim/order_book.py:134(depth)
-  1643391    0.802    0.000    0.802    0.000 /agent/lob-simulator/src/lobsim/rng.py:39(_draw)
-   340140    0.751    0.000    2.186    0.000 /agent/lob-simulator/src/lobsim/simulator.py:119(record)
-   340140    0.544    0.000    1.490    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:93(build_event)
-   312519    0.442    0.000    0.594    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:43(_match)
-  1643391    0.438    0.000    1.240    0.000 /agent/lob-simulator/src/lobsim/rng.py:48(next)
-   888882    0.317    0.000    0.317    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:44(_pick)
-   680280    0.237    0.000    0.237    0.000 {built-in method builtins.sorted}
-   212382    0.165    0.000    0.232    0.000 /agent/lob-simulator/src/lobsim/order_book.py:58(add)
-   312519    0.157    0.000    0.983    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:33(submit)
-   340140    0.142    0.000    0.213    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:26(_quotes_around)
-   852687    0.129    0.000    0.131    0.000 /agent/lob-simulator/src/lobsim/order_book.py:102(best_bid)
-   340140    0.115    0.000    0.644    0.000 /agent/lob-simulator/src/lobsim/strategies/base.py:35(quotes)
-   226760    0.112    0.000    0.426    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:47(_raw_quotes)
-   852946    0.107    0.000    0.108    0.000 /agent/lob-simulator/src/lobsim/order_book.py:112(best_ask)
-   312519    0.090    0.000    0.127    0.000 <string>:2(__init__)
-   113380    0.089    0.000    0.161    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:76(_half_spread)
+       60    1.428    0.024    8.307    0.138 /agent/lob-simulator/src/lobsim/simulator.py:163(run_simulation)
+   680280    1.022    0.000    1.271    0.000 /agent/lob-simulator/src/lobsim/order_book.py:134(depth)
+  1643391    0.877    0.000    0.877    0.000 /agent/lob-simulator/src/lobsim/rng.py:39(_draw)
+   340140    0.799    0.000    2.386    0.000 /agent/lob-simulator/src/lobsim/simulator.py:119(record)
+   340140    0.574    0.000    1.563    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:93(build_event)
+   312519    0.480    0.000    0.641    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:43(_match)
+  1643391    0.455    0.000    1.332    0.000 /agent/lob-simulator/src/lobsim/rng.py:48(next)
+   888882    0.328    0.000    0.328    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:44(_pick)
+   680280    0.249    0.000    0.249    0.000 {built-in method builtins.sorted}
+   212382    0.171    0.000    0.243    0.000 /agent/lob-simulator/src/lobsim/order_book.py:58(add)
+   312519    0.168    0.000    1.052    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:33(submit)
+   340140    0.148    0.000    0.223    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:26(_quotes_around)
+   852687    0.137    0.000    0.139    0.000 /agent/lob-simulator/src/lobsim/order_book.py:102(best_bid)
+   340140    0.122    0.000    0.682    0.000 /agent/lob-simulator/src/lobsim/strategies/base.py:35(quotes)
+   226760    0.119    0.000    0.455    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:47(_raw_quotes)
+   852946    0.110    0.000    0.112    0.000 /agent/lob-simulator/src/lobsim/order_book.py:112(best_ask)
+   113380    0.097    0.000    0.175    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:76(_half_spread)
+   312519    0.092    0.000    0.130    0.000 <string>:2(__init__)
 
 
 
 ===== optimized =====
-         10589065 function calls in 4.586 seconds
+         10595035 function calls in 4.900 seconds
 
    Ordered by: internal time
-   List reduced from 102 to 18 due to restriction <18>
+   List reduced from 116 to 18 due to restriction <18>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-       60    1.348    0.022    4.654    0.078 /agent/lob-simulator/src/lobsim/simulator.py:163(run_simulation)
-   340140    0.533    0.000    0.997    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:93(build_event)
-   312519    0.388    0.000    0.538    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:43(_match)
-  1643391    0.302    0.000    0.313    0.000 /agent/lob-simulator/src/lobsim/rng.py:48(next)
-   888882    0.260    0.000    0.260    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:44(_pick)
-   212382    0.152    0.000    0.219    0.000 /agent/lob-simulator/src/lobsim/order_book.py:58(add)
-   312519    0.150    0.000    0.908    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:33(submit)
-   340140    0.134    0.000    0.203    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:26(_quotes_around)
-   340140    0.109    0.000    0.632    0.000 /agent/lob-simulator/src/lobsim/strategies/base.py:35(quotes)
-   226760    0.105    0.000    0.425    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:47(_raw_quotes)
-   113380    0.094    0.000    0.174    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:76(_half_spread)
-   312519    0.089    0.000    0.123    0.000 <string>:2(__init__)
-   340140    0.088    0.000    0.179    0.000 /agent/lob-simulator/src/lobsim/simulator.py:73(record)
-   512547    0.081    0.000    0.083    0.000 /agent/lob-simulator/src/lobsim/order_book.py:102(best_bid)
-   340200    0.077    0.000    0.090    0.000 /agent/lob-simulator/src/lobsim/simulator.py:80(_snapshot)
-   512806    0.066    0.000    0.068    0.000 /agent/lob-simulator/src/lobsim/order_book.py:112(best_ask)
-   279261    0.056    0.000    0.056    0.000 {built-in method builtins.min}
-   453520    0.051    0.000    0.051    0.000 {built-in method math.ceil}
+       60    1.463    0.024    4.970    0.083 /agent/lob-simulator/src/lobsim/simulator.py:163(run_simulation)
+   340140    0.559    0.000    1.050    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:93(build_event)
+   312519    0.422    0.000    0.581    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:43(_match)
+  1643391    0.324    0.000    0.337    0.000 /agent/lob-simulator/src/lobsim/rng.py:48(next)
+   888882    0.277    0.000    0.277    0.000 /agent/lob-simulator/src/lobsim/order_flow.py:44(_pick)
+   312519    0.160    0.000    0.973    0.000 /agent/lob-simulator/src/lobsim/matching_engine.py:33(submit)
+   212382    0.160    0.000    0.231    0.000 /agent/lob-simulator/src/lobsim/order_book.py:58(add)
+   340140    0.137    0.000    0.210    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:26(_quotes_around)
+   340140    0.114    0.000    0.656    0.000 /agent/lob-simulator/src/lobsim/strategies/base.py:35(quotes)
+   226760    0.107    0.000    0.438    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:47(_raw_quotes)
+   113380    0.098    0.000    0.183    0.000 /agent/lob-simulator/src/lobsim/strategies/market_maker.py:76(_half_spread)
+   340140    0.093    0.000    0.193    0.000 /agent/lob-simulator/src/lobsim/simulator.py:73(record)
+   312519    0.092    0.000    0.128    0.000 <string>:2(__init__)
+   512547    0.086    0.000    0.088    0.000 /agent/lob-simulator/src/lobsim/order_book.py:102(best_bid)
+   340200    0.084    0.000    0.100    0.000 /agent/lob-simulator/src/lobsim/simulator.py:80(_snapshot)
+   512806    0.069    0.000    0.071    0.000 /agent/lob-simulator/src/lobsim/order_book.py:112(best_ask)
+   279261    0.062    0.000    0.062    0.000 {built-in method builtins.min}
+   453520    0.052    0.000    0.052    0.000 {built-in method math.ceil}
 
 
 

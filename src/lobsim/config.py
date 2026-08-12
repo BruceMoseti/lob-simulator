@@ -53,9 +53,10 @@ class MarketConfig:
     #: Permanent price impact of market order volume, in dollars per share. Market orders move
     #: the efficient price in the direction of the aggressor, which is what makes taking flow
     #: informative and therefore what allows a resting quote to be adversely selected. See
-    #: `experiments/impact_sweep.py` for the calibration of the default: at this value the
-    #: adverse selection cost of a passive fill is about a third of a one tick half spread and
-    #: flow accounts for roughly a quarter of the efficient price variance at medium volatility.
+    #: `experiments/impact_sweep.py` for the calibration of the default: at this value a passive
+    #: fill in the medium volatility, one tick regime gives back slightly more than the edge it
+    #: quoted within a second, and flow accounts for about 30% of the efficient price variance at
+    #: medium volatility.
     impact_per_share: float = 0.001
 
     size_choices: tuple[int, ...] = (1, 2, 5, 10)
@@ -95,7 +96,8 @@ class SimulationConfig:
     initial_cash: float = 100_000.0
     #: Number of equally spaced points on the recorded equity / price path.
     snapshot_count: int = 240
-    #: Horizon over which post-fill adverse selection is measured, in seconds.
+    #: Horizon over which the post-fill markout and adverse selection are measured, in seconds.
+    #: Fills later than this before the end of a run never mature and are excluded.
     adverse_selection_horizon: float = 1.0
     #: Per-share rebate earned for providing liquidity, or fee if negative. There is no taker
     #: fee because the strategy's quotes are clamped to stay passive: it never takes liquidity.

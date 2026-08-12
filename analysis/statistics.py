@@ -67,6 +67,8 @@ def _aggregate(group: pd.DataFrame) -> pd.Series:
             "mean_final_inventory": group["final_inventory"].mean(),
             "max_abs_inventory": group["max_abs_inventory"].max(),
             "mean_adverse_selection": group["adverse_selection_per_share"].mean(),
+            "mean_quoted_edge": group["quoted_edge_per_share"].mean(),
+            "mean_markout": group["markout_per_share"].mean(),
             "realized_per_share": group["realized_per_share"].mean(),
             "mean_quoted_spread_ticks": group["mean_quoted_spread_ticks"].mean(),
         }

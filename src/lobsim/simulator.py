@@ -212,8 +212,9 @@ def run_simulation(
     mm_buy_shares = 0
     mm_sell_shares = 0
     max_abs_inventory = 0
-    pending_marks: deque[tuple[float, float, int, int]] = deque()
+    pending_marks: deque[tuple[float, float, int, int, float]] = deque()
     adverse_sum = 0.0
+    edge_sum = 0.0
     adverse_shares = 0
 
     while True:
@@ -282,7 +283,15 @@ def run_simulation(
                 max_abs_inventory = inventory
             elif -inventory > max_abs_inventory:
                 max_abs_inventory = -inventory
-            pending_marks.append((now + adverse_horizon, fill_price, int(side), trade.quantity))
+            pending_marks.append(
+                (
+                    now + adverse_horizon,
+                    fill_price,
+                    int(side),
+                    trade.quantity,
+                    abs(trade.price_ticks - mid_ticks) * tick,  # edge quoted, against the mid
+                )
+            )
             if bid_order is not None and order_id == bid_order.order_id:
                 bid_touched = True
             elif ask_order is not None and order_id == ask_order.order_id:
@@ -297,8 +306,9 @@ def run_simulation(
             price += impact_per_share * event.side * executed_volume
 
         while pending_marks and pending_marks[0][0] <= now:
-            _, fill_price, sign, quantity = pending_marks.popleft()
+            _, fill_price, sign, quantity, edge = pending_marks.popleft()
             adverse_sum += sign * (price - fill_price) * quantity
+            edge_sum += edge * quantity
             adverse_shares += quantity
 
         # ------------------------------------------------------------- re-quote
@@ -369,6 +379,7 @@ def run_simulation(
         quotes_submitted=quotes_submitted,
         quotes_filled=quotes_filled,
         adverse_sum=adverse_sum,
+        edge_sum=edge_sum,
         adverse_shares=adverse_shares,
     )
     return SimulationResult(summary, path, recorder.events() if keep_event_log else None)
@@ -392,6 +403,7 @@ def _summarize(
     quotes_submitted,
     quotes_filled,
     adverse_sum,
+    edge_sum,
     adverse_shares,
 ) -> dict[str, float]:
     equity = path["equity"]
@@ -427,7 +439,16 @@ def _summarize(
         "mm_volume": mm_volume,
         "round_trip_shares": min(mm_buy_shares, mm_sell_shares),
         "realized_per_share": portfolio.realized_pnl / mm_volume if mm_volume else 0.0,
-        "adverse_selection_per_share": adverse_sum / adverse_shares if adverse_shares else 0.0,
+        # Decomposition of what a fill is worth, per share, over the second after it happens:
+        #   markout = quoted edge - adverse selection
+        # The edge is the distance from the mid at which the fill happened; the adverse cost is
+        # how much of it the subsequent move took back. Comparing raw markouts across regimes
+        # would confuse a maker that quotes further out with one that is selected against less.
+        "markout_per_share": adverse_sum / adverse_shares if adverse_shares else 0.0,
+        "quoted_edge_per_share": edge_sum / adverse_shares if adverse_shares else 0.0,
+        "adverse_selection_per_share": (edge_sum - adverse_sum) / adverse_shares
+        if adverse_shares
+        else 0.0,
         "mean_quoted_spread_ticks": quoted_spread,
         "total_trades": total_trades,
         "total_volume": total_volume,

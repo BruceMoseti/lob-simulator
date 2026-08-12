@@ -249,30 +249,28 @@ def figure_imbalance(results: pd.DataFrame) -> None:
 
 
 def figure_adverse_selection(results: pd.DataFrame) -> None:
-    figure, axes = plt.subplots(1, 2, figsize=(9.0, 3.6), layout="constrained")
-    for strategy, label in STRATEGY_LABELS.items():
-        subset = results[results["strategy"] == strategy]
-        by_volatility = subset.groupby("volatility_regime", observed=True)[
-            "adverse_selection_per_share"
-        ].mean().reindex(VOLATILITY_ORDER)
-        axes[0].plot(range(3), by_volatility, marker="o", color=STRATEGY_COLORS[strategy],
-                     label=label)
-        by_imbalance = subset.groupby("imbalance_regime", observed=True)[
-            "adverse_selection_per_share"
-        ].mean().reindex(IMBALANCE_ORDER)
-        axes[1].plot(range(3), by_imbalance, marker="o", color=STRATEGY_COLORS[strategy],
-                     label=label)
-    axes[0].set_xticks(range(3), VOLATILITY_ORDER)
-    axes[0].set_xlabel("Volatility regime")
-    axes[1].set_xticks(range(3), [IMBALANCE_LABELS[name] for name in IMBALANCE_ORDER])
-    axes[1].set_xlabel("Order flow regime")
-    for panel in axes:
+    """What a fill is worth a second later, split into the edge quoted and the part taken back."""
+    figure, axes = plt.subplots(1, 3, figsize=(11.5, 3.6), layout="constrained")
+    panels = [
+        ("quoted_edge_per_share", "Edge quoted ($/share)", "Distance of the fill from the mid"),
+        ("adverse_selection_per_share", "Adverse selection ($/share)",
+         "How much the next second takes back"),
+        ("markout_per_share", "Markout ($/share)", "What is left: edge minus adverse selection"),
+    ]
+    for panel, (column, ylabel, title) in zip(axes, panels):
+        for strategy, label in STRATEGY_LABELS.items():
+            subset = results[results["strategy"] == strategy]
+            means = subset.groupby("volatility_regime", observed=True)[column].mean().reindex(
+                VOLATILITY_ORDER
+            )
+            panel.plot(range(3), means, marker="o", color=STRATEGY_COLORS[strategy], label=label)
+        panel.set_xticks(range(3), VOLATILITY_ORDER)
+        panel.set_xlabel("Volatility regime")
+        panel.set_ylabel(ylabel)
+        panel.set_title(title)
         panel.axhline(0.0, color="#666666", lw=0.8, ls="--")
-        panel.set_ylabel("Post-fill markout ($/share)")
-    axes[0].set_title("Adverse selection against volatility")
-    axes[1].set_title("Adverse selection against flow imbalance")
     axes[0].legend()
-    figure.suptitle("Signed markout one second after a fill (negative = adverse)", fontweight="bold")
+    figure.suptitle("Adverse selection one second after a fill", fontweight="bold")
     save(figure, "09_adverse_selection.png")
 
 

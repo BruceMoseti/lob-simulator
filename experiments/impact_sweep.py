@@ -64,7 +64,9 @@ def run_cell(job: tuple[float, str, str, str, int]) -> dict:
         "mean_pnl": frame["final_pnl"].mean(),
         "median_pnl": frame["final_pnl"].median(),
         "prob_profitable": (frame["final_pnl"] > 0).mean(),
-        "markout_per_share": frame["adverse_selection_per_share"].mean(),
+        "quoted_edge_per_share": frame["quoted_edge_per_share"].mean(),
+        "adverse_selection_per_share": frame["adverse_selection_per_share"].mean(),
+        "markout_per_share": frame["markout_per_share"].mean(),
         "realized_per_share": frame["realized_per_share"].mean(),
         "mm_volume": frame["mm_volume"].mean(),
         "realized_volatility": increments.std(ddof=1) / np.sqrt(spacing),
@@ -103,22 +105,23 @@ def main() -> None:
     print(
         baseline[
             ["impact_per_share", "mean_pnl", "median_pnl", "prob_profitable",
-             "markout_per_share", "mm_volume", "realized_volatility", "diffusion_volatility"]
+             "quoted_edge_per_share", "adverse_selection_per_share", "markout_per_share",
+             "mm_volume", "realized_volatility", "diffusion_volatility"]
         ].to_string(index=False, float_format=lambda value: f"{value:,.4f}")
     )
     default = MarketConfig().impact_per_share
     chosen = baseline[baseline["impact_per_share"] == default]
-    markout = float(chosen["markout_per_share"].iloc[0])
-    half_spread = 0.01  # the tight regime quotes one tick either side of the mid
+    edge = float(chosen["quoted_edge_per_share"].iloc[0])
+    adverse = float(chosen["adverse_selection_per_share"].iloc[0])
     variance_share = 1 - (
         float(chosen["diffusion_volatility"].iloc[0]) / float(chosen["realized_volatility"].iloc[0])
     ) ** 2
     print(
         f"\nconfigured default: {default} $/share"
-        f"\n  markout on a passive fill   {markout:+.4f} $/share "
-        f"({abs(markout) / half_spread:.0%} of the one tick half spread)"
-        f"\n  flow driven price variance  {variance_share:.0%} of the total"
-        f"\n  naive one tick quoter       mean PnL {float(chosen['mean_pnl'].iloc[0]):.2f}, "
+        f"\n  edge quoted on a passive fill  {edge:.4f} $/share"
+        f"\n  taken back within one second   {adverse:.4f} $/share ({adverse / edge:.0%} of it)"
+        f"\n  flow driven price variance     {variance_share:.0%} of the total"
+        f"\n  naive one tick quoter          mean PnL {float(chosen['mean_pnl'].iloc[0]):.2f}, "
         f"profitable in {float(chosen['prob_profitable'].iloc[0]):.0%} of runs"
     )
     print(f"wrote {TABLES / 'impact_sweep.csv'}")
